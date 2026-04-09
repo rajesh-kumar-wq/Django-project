@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcademiaDB — Sign In</title>
+  <link rel="stylesheet" href="/static/loginpg.css" />
+</head>
+
+<body>
+
+  <div class="login-root">
+    <div class="login-panel">
+      <div class="login-brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 2L3 6v4c0 4 3.1 7.7 7 8.9C13.9 17.7 17 14 17 10V6L10 2z" fill="white" fill-opacity="0.9" />
+            <path d="M7 10l2 2 4-4" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </div>
+        <span class="brand-name">AcademiaDB</span>
+      </div>
+      <h1 class="login-heading">Welcome back</h1>
+      <p class="login-sub">Sign in to manage student records</p>
+
+      {% if messages %}
+      <ul style="color:red; margin-bottom:10px;">
+        {% for message in messages %}
+        <li>{{ message }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      <form method="POST" action="">
+        {% csrf_token %}
+        <div class="field-group">
+          <label class="field-label" for="email">Email address</label>
+          <input class="field-input" type="email" id="email" name="username" value="{{ email_prefill|default:'' }}" placeholder="you@institution.edu"
+            required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="password">Password</label>
+          <input class="field-input" type="password" id="password" name="password" placeholder="••••••••" required />
+        </div>
+
+        <div class="field-row">
+          <label class="remember-wrap">
+            <input type="checkbox" /> Remember me
+          </label>
+          <a href="{% url 'forgot_password' %}" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button class="btn-login" type="submit">Sign in</button>
+      </form>
+
+      <p class="login-footer">Don't have an account? <a href="{% url 'signup' %}">Sign up</a></p>
+    </div>
+  </div>
+
+</body>
+
+</html>
