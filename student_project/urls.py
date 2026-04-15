@@ -31,7 +31,7 @@ urlpatterns = [
     path("api/auth/signup/", views.signup, name="signup"),
 
     path("api/auth/login/", views.login, name="login"),
-    path("api/auth/token/refresh/", views.api_token_refresh, name="api_token_refresh"),
+    # path("api/auth/token/refresh/", views.api_token_refresh, name="api_token_refresh"),
     path("api/auth/forgot-password/", views.api_forgot_password, name="api_forgot_password"),
 
     # Students API
@@ -39,4 +39,7 @@ urlpatterns = [
     path("api/students/add/", views.add_student, name="add_student"),
     path("api/students/update/<int:id>/", views.update_student, name="update_student"),
     path("api/students/delete/<int:id>/", views.delete_student, name="delete_student"),
+    
+  
+
 ]
