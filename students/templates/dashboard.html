@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AcademiaDB Dashboard</title>
+
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -12,68 +13,63 @@
 </head>
 
 <body>
+
     <div class="dashboard">
+
+        <!-- SIDEBAR -->
         <div class="sidebar">
+
             <div class="brand">
                 <div class="brand-icon">
                     <svg viewBox="0 0 20 20" fill="none">
                         <path d="M10 2L3 6v4c0 4 3.1 7.7 7 8.9C13.9 17.7 17 14 17 10V6L10 2z" fill="white"
                             fill-opacity="0.9" />
-                        <path d="M7 10l2 2 4-4" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"
-                            stroke-linejoin="round" />
+                        <path d="M7 10l2 2 4-4" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" />
                     </svg>
                 </div>
                 <span class="brand-name">AcademiaDB</span>
             </div>
 
             <ul class="menu">
-                <li class="active">
-                    <a href="/dashboard/">
-                    <i class="fa-solid fa-chart-line"></i>
-                    Dashboard</a>
-                </li>
-                <li>
-                    <a href="/students/">
-                    <i class="fa-solid fa-user-graduate"></i>
-                    Students</a>
-                </li>
-                <li>
-                    <i class="fa-solid fa-book"></i>
-                    Courses
-                </li>
-                <li>
-                    <i class="fa-solid fa-gear"></i>
-                    Settings
-                </li>
+                <li class="active"><a href="/dashboard/"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+                <li><a href="/students/"><i class="fa-solid fa-user-graduate"></i> Students</a></li>
+                <li><i class="fa-solid fa-book"></i> Courses</li>
+                <li><i class="fa-solid fa-gear"></i> Settings</li>
             </ul>
 
             <a href="/logout/" class="logout">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                Logout
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
             </a>
+
         </div>
 
+        <!-- MAIN -->
         <div class="main">
+
             <div class="topbar">
                 <input class="search" placeholder="Search students...">
                 <button class="add-btn" onclick="openForm()">Add Student</button>
             </div>
 
+            <!-- CARDS -->
             <div class="cards">
                 <div class="card">
                     <h3>Total Students</h3>
-                    <p id="studentCount">0</p>
+                    <p>{{ student_count }}</p>
                 </div>
+
                 <div class="card">
                     <h3>Courses</h3>
                     <p>8</p>
                 </div>
+
                 <div class="card">
                     <h3>Active Users</h3>
                     <p>35</p>
                 </div>
             </div>
 
+            <!-- TABLE -->
             <div class="table-card">
                 <table>
                     <thead>
@@ -88,36 +84,116 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="studentTable">
+
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td>{{ s.id }}</td>
+                            <td>{{ s.name }}</td>
+                            <td>{{ s.course }}</td>
+                            <td>{{ s.duration }}</td>
+                            <td>{{ s.phone }}</td>
+                            <td>{{ s.email }}</td>
+                            <td>{{ s.status }}</td>
+                            <td>
+                                <button class="edit">Edit</button>
+                                <button class="delete">Delete</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
                     </tbody>
+
                 </table>
             </div>
+
         </div>
     </div>
 
+    <!-- MODAL -->
     <div id="studentForm" class="modal">
         <div class="modal-content">
+
             <h2>Add Student</h2>
-    
+
             <input type="text" id="name" placeholder="Student Name">
             <input type="text" id="course" placeholder="Course (e.g., Python Full Stack)">
-            <input type="text" id="duration" placeholder="duration (e.g., 3 months)">
+            <input type="text" id="duration" placeholder="Duration (e.g., 3 months)">
             <input type="tel" id="phone" placeholder="Phone Number">
             <input type="email" id="email" placeholder="Email Address">
-    
+
             <select id="status">
-                <option class="status-active" value="Active">Active</option>
-                <option class="status-inactive" value="Inactive">Inactive</option>
-                <option class="status-pending" value="Pending">Pending</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+                <option value="Pending">Pending</option>
             </select>
-    
+
             <div class="form-buttons">
-                <button class="save-btn" onclick="saveStudent()">Save</button>
-                <button class="cancel-btn" onclick="closeForm()">Cancel</button>
+                <button class="save-btn" type="button" onclick="saveStudent()">Save</button>
+                <button class="cancel-btn" type="button" onclick="closeForm()">Cancel</button>
             </div>
+
         </div>
     </div>
-    <script src="/static/dashboard.js"></script>
+
+    <!-- JS -->
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function saveStudent() {
+
+            fetch("/api/students/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": getCookie("csrftoken")
+                },
+                body: new URLSearchParams({
+                    name: document.getElementById("name").value,
+                    course: document.getElementById("course").value,
+                    duration: document.getElementById("duration").value,
+                    phone: document.getElementById("phone").value,
+                    email: document.getElementById("email").value,
+                    status: document.getElementById("status").value
+                })
+            })
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error("HTTP Error: " + res.status);
+                    }
+                    return res.json();
+                })
+                .then(data => {
+                    alert(data.message);
+                    closeForm();
+                    location.reload();
+                })
+                .catch(err => {
+                    console.error("Error:", err);
+                });
+        }
+
+        function openForm() {
+            document.getElementById("studentForm").style.display = "block";
+        }
+
+        function closeForm() {
+            document.getElementById("studentForm").style.display = "none";
+        }
+    </script>
+
 </body>
 
 </html>

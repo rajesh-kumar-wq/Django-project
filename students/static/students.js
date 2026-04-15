@@ -1,25 +1,31 @@
-const API_URL = "http://127.0.0.1:8000/api/students/";
-const searchInput = document.querySelector(".search");
+const GET_API = "http://127.0.0.1:8000/api/students/";
+const ADD_API = "http://127.0.0.1:8000/api/students/add/";
+const UPDATE_API = "http://127.0.0.1:8000/api/students/update/";
+const DELETE_API = "http://127.0.0.1:8000/api/students/delete/";
 
 let editStudentId = null;
 
-searchInput.addEventListener("input", function () {
-    const searchValue = this.value.toLowerCase();
-    document.querySelectorAll("#studentTable tr").forEach(function (row) {
-        const rowText = row.textContent.toLowerCase();
-        row.style.display = rowText.includes(searchValue) ? "" : "none";
-    });
-});
-
 async function loadStudents() {
-    try {
-        const response = await fetch(API_URL);
-        const students = await response.json();
-        const tableBody = document.getElementById("studentTable");
 
-        let htmlRows = "";
+    try {
+
+        const response = await fetch(GET_API);
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch students");
+        }
+
+        const data = await response.json();
+
+        const students = data.students || data;
+
+        const table = document.getElementById("studentTable");
+
+        let html = "";
+
         students.forEach((s, i) => {
-            htmlRows += `
+
+            html += `
             <tr>
                 <td>${i + 1}</td>
                 <td>${s.name}</td>
@@ -27,24 +33,42 @@ async function loadStudents() {
                 <td>${s.duration}</td>
                 <td>${s.phone}</td>
                 <td>${s.email}</td>
-                <td>${s.status}</td>
+
                 <td>
-                    <button class="edit" onclick="editStudent('${s.id}', '${s.name}', '${s.course}', '${s.duration}', '${s.phone}', '${s.email}', '${s.status}')">Edit</button>
-                    <button class="delete" onclick="deleteStudent('${s.id}')">Delete</button>
+                    <span class="status-badge status-${s.status.toLowerCase()}">
+                        ${s.status}
+                    </span>
+                </td>
+
+                <td class="action-buttons">
+
+                    <button class="edit-btn"
+                    onclick="editStudent('${s.id}','${s.name}','${s.course}','${s.duration}','${s.phone}','${s.email}','${s.status}')">
+                        <i class="fa-solid fa-pen"></i> Edit
+                    </button>
+
+                    <button class="delete-btn"
+                    onclick="deleteStudent('${s.id}')">
+                        <i class="fa-solid fa-trash"></i> Delete
+                    </button>
+
                 </td>
             </tr>
             `;
         });
 
-        tableBody.innerHTML = htmlRows;
+        table.innerHTML = html;
 
     } catch (error) {
+
         console.error("Error loading students:", error);
-        alert("Could not load student data.");
+        alert("Failed to load students");
+
     }
 }
 
 async function saveStudent() {
+
     const name = document.getElementById("name").value;
     const course = document.getElementById("course").value;
     const duration = document.getElementById("duration").value;
@@ -52,74 +76,85 @@ async function saveStudent() {
     const email = document.getElementById("email").value;
     const status = document.getElementById("status").value;
 
-    if (!name || !course || !duration || !phone || !email || !status) {
-        alert("Please fill all fields");
-        return;
-    }
-
     const studentData = { name, course, duration, phone, email, status };
 
     try {
+
         let response;
+
         if (editStudentId) {
-            response = await fetch(`${API_URL}${editStudentId}/`, {
+
+            response = await fetch(`${UPDATE_API}${editStudentId}/`, {
                 method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRFToken": getCSRFToken()
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(studentData)
             });
-            if (!response.ok) throw new Error("Update failed");
-            alert("Student updated successfully!");
+
+            alert("Student Updated");
+
         } else {
-            response = await fetch(API_URL, {
+
+            response = await fetch(ADD_API, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRFToken": getCSRFToken()
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(studentData)
             });
-            if (!response.ok) throw new Error("Add failed");
-            alert("Student added successfully!");
+
+            alert("Student Added");
+        }
+
+        if (!response.ok) {
+            throw new Error("Save failed");
         }
 
         closeForm();
-        resetForm();
         loadStudents();
-        editStudentId = null;
 
     } catch (error) {
-        console.error(error);
-        alert("Server error");
+
+        console.error("Save error:", error);
+        alert("Failed to save student");
+
     }
 }
 
 function editStudent(id, name, course, duration, phone, email, status) {
+
     editStudentId = id;
+
     document.getElementById("name").value = name;
     document.getElementById("course").value = course;
     document.getElementById("duration").value = duration;
     document.getElementById("phone").value = phone;
     document.getElementById("email").value = email;
     document.getElementById("status").value = status;
+
     openForm();
 }
 
 async function deleteStudent(id) {
-    if (!confirm("Delete this student?")) return;
+
+    const confirmDelete = confirm("Are you sure you want to delete this student?");
+
+    if (!confirmDelete) return;
 
     try {
-        const response = await fetch(`${API_URL}${id}/`, {
-            method: "DELETE",
-            headers: { "X-CSRFToken": getCSRFToken() }
+
+        const response = await fetch(`${DELETE_API}${id}/`, {
+            method: "DELETE"
         });
-        if (!response.ok) throw new Error("Delete failed");
+
+        if (!response.ok) {
+            throw new Error("Delete failed");
+        }
+
         loadStudents();
+
     } catch (error) {
-        console.error(error);
-        alert("Server error");
+
+        console.error("Delete error:", error);
+        alert("Failed to delete student");
+
     }
 }
 
@@ -128,20 +163,17 @@ function openForm() {
 }
 
 function closeForm() {
-    document.getElementById("studentForm").style.display = "none";
-    resetForm();
-    editStudentId = null;
-}
 
-function resetForm() {
+    document.getElementById("studentForm").style.display = "none";
+
+    editStudentId = null;
+
     document.getElementById("name").value = "";
     document.getElementById("course").value = "";
     document.getElementById("duration").value = "";
     document.getElementById("phone").value = "";
     document.getElementById("email").value = "";
-    document.getElementById("status").value = "";
+    document.getElementById("status").value = "Active";
 }
 
 window.onload = loadStudents;
-
-document.getElementById("saveButton").addEventListener("click", saveStudent);

@@ -16,18 +16,27 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from django.http import JsonResponse
 from students import views
 
+def home(request):
+    return JsonResponse({"message": "Student Management API Running"})
+
 urlpatterns = [
+    path("", home),
 
-    path('admin/', admin.site.urls),
-    path('', views.login, name='login'),
-    path('signup/', views.signup, name='signup'),
-    path('forgot-password/', views.forgot_password, name='forgot_password'),
-    path('dashboard/', views.dashboard, name='dashboard'),
-    path('students/', views.students, name='students'),
-    path('api/students/', views.get_students, name='get_students'),
-    path('api/students/<str:id>/', views.delete_student, name='delete_student'),
-    path('logout/', views.logout_view, name='logout'),
+    path("admin/", admin.site.urls),
 
+    # JWT Auth API
+    path("api/auth/signup/", views.signup, name="signup"),
+
+    path("api/auth/login/", views.login, name="login"),
+    path("api/auth/token/refresh/", views.api_token_refresh, name="api_token_refresh"),
+    path("api/auth/forgot-password/", views.api_forgot_password, name="api_forgot_password"),
+
+    # Students API
+    path("api/students/", views.get_students, name="get_students"),
+    path("api/students/add/", views.add_student, name="add_student"),
+    path("api/students/update/<int:id>/", views.update_student, name="update_student"),
+    path("api/students/delete/<int:id>/", views.delete_student, name="delete_student"),
 ]

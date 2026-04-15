@@ -37,7 +37,7 @@
         {% csrf_token %}
         <div class="field-group">
           <label class="field-label" for="email">Email address</label>
-          <input class="field-input" type="email" id="email" name="username" value="{{ email_prefill|default:'' }}" placeholder="you@institution.edu"
+          <input class="field-input" type="email" id="email" name="email" value="{{ email_prefill|default:'' }}" placeholder="you@institution.edu"
             required />
         </div>
 
